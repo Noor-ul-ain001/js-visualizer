@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>JS Execution Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Ambient background blobs -->
+  <div class="ambient">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <header>
+    <div class="header-left">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="url(#logoGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs>
+            <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+          </svg>
+        </div>
+        <h1>JS Execution Visualizer</h1>
+      </div>
+      <p class="subtitle">Step through your code. See every detail.</p>
+    </div>
+    <div class="header-right">
+      <div class="kbd-hints">
+        <span class="kbd">Ctrl+Enter</span> Run
+        <span class="kbd">F10</span> Step
+        <span class="kbd">Esc</span> Reset
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== LEFT: Editor ===== -->
+    <div class="editor-section">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <span class="dot green"></span>
+          <span class="panel-title">Editor</span>
+        </div>
+        <div class="controls">
+          <button id="btn-run" class="btn-run" title="Run all (Ctrl+Enter)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+            <span>Run</span>
+          </button>
+          <button id="btn-step" class="btn-step" title="Next step (F10)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9,6 15,12 9,18"/></svg>
+            <span>Step</span>
+          </button>
+          <button id="btn-reset" class="btn-ghost" title="Reset (Esc)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          </button>
+          <div class="speed-control">
+            <label for="speed-slider" class="speed-label">Speed</label>
+            <input type="range" id="speed-slider" min="100" max="1500" value="500" step="50">
+          </div>
+        </div>
+      </div>
+
+      <div class="editor-wrapper">
+        <div class="line-numbers" id="line-numbers"></div>
+        <textarea id="code-editor" spellcheck="false">let x = 10;
+let y = 20;
+let sum = x + y;
+console.log('Sum is:', sum);
+
+function greet(name) {
+  let message = 'Hello, ' + name + '!';
+  console.log(message);
+  return message;
+}
+
+let result1 = greet('World');
+let result2 = greet('JavaScript');
+console.log('Done!');</textarea>
+        <div class="highlight-overlay" id="highlight-overlay"></div>
+      </div>
+
+      <div class="status-bar" id="status-bar">
+        <span class="status-dot"></span>
+        <span class="status-text">Ready</span>
+      </div>
+    </div>
+
+    <!-- ===== RIGHT: Visualization ===== -->
+    <div class="viz-section">
+
+      <!-- Row 1: Call Stack + Memory -->
+      <div class="viz-row viz-row-top">
+        <div class="viz-panel glass" id="callstack-panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <span class="dot purple"></span>
+              <span class="panel-title">Call Stack</span>
+            </div>
+            <span class="badge" id="callstack-count">0</span>
+          </div>
+          <div class="panel-body" id="callstack-body">
+            <div class="empty-state">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+              <span>Stack is empty</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="viz-panel glass" id="memory-panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <span class="dot cyan"></span>
+              <span class="panel-title">Memory</span>
+            </div>
+            <span class="badge" id="memory-count">0</span>
+          </div>
+          <div class="panel-body" id="memory-body">
+            <div class="empty-state">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              <span>No variables</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Execution Timeline Chart -->
+      <div class="viz-panel glass chart-panel" id="chart-panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="dot orange"></span>
+            <span class="panel-title">Execution Timeline</span>
+          </div>
+          <div class="chart-legend" id="chart-legend"></div>
+        </div>
+        <div class="panel-body chart-body">
+          <canvas id="timeline-canvas"></canvas>
+          <div class="empty-state" id="chart-empty">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span>Run code to see timeline</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3: Console -->
+      <div class="viz-panel glass" id="console-panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="dot green"></span>
+            <span class="panel-title">Console</span>
+          </div>
+          <button id="btn-clear-console" class="btn-icon" title="Clear">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="panel-body console-body" id="console-body">
+          <div class="empty-state">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            <span>Output appears here</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="interpreter.js"></script>
+  <script src="visualizer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
